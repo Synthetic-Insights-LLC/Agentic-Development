@@ -38,7 +38,7 @@ Production-ready markdown templates for establishing AI context in your projects
 | `cursorrules-legacy-template.md` | Cursor rules (legacy format) |
 
 ### 📁 scripts/
-Shell scripts that automate setup and routine tasks. All scripts are idempotent—safe to run multiple times.
+Shell scripts that automate setup and routine tasks. The scripts are safe to run again: they keep existing settings and config files. `setup-quality-gates.sh` installs the hooks but does not run them on your existing files; to do that, run `pre-commit run --all-files`, and note that some hooks edit files.
 
 | Script | Purpose |
 |--------|---------|
@@ -47,6 +47,8 @@ Shell scripts that automate setup and routine tasks. All scripts are idempotent�
 | `setup-quality-gates.sh` | Install pre-commit hooks |
 | `session-start.sh` | Begin development session |
 | `session-end.sh` | Save session state |
+
+**Ran an earlier `setup-environment.sh`?** It may have left `"Bash"` and `"acceptEdits"` in `~/.claude/settings.json` and a `ci` alias that switches off all permission checks. Get the new version first (`git pull`, or download it again), then run the script again: it prints what to change and does not edit those entries for you.
 
 ### 📁 prompts/
 Copy-paste prompts organized by workflow phase. Customize bracketed sections `[like this]` before use.

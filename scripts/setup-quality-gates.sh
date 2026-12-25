@@ -34,6 +34,7 @@ if ! command -v pre-commit &> /dev/null; then
 fi
 
 # Create config
+if [ ! -f ".pre-commit-config.yaml" ]; then
 cat > .pre-commit-config.yaml << 'EOF'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -71,15 +72,19 @@ EOF
         echo "✓ Added Python hooks"
         ;;
 esac
+else
+    echo "! .pre-commit-config.yaml exists, keeping it"
+fi
 
 # Install
 pre-commit install
 echo "✓ Hooks installed"
 
-# Run
+# Not run here: some hooks edit files
 echo ""
-echo "Running on existing files..."
-pre-commit run --all-files || true
+echo "To check your existing files, run:"
+echo "  pre-commit run --all-files"
+echo "Some hooks edit files (whitespace, formatting, lint fixes), so commit your work first."
 
 echo ""
 echo "========================================"

@@ -67,9 +67,9 @@ Print and check off as you complete each step.
 - [ ] **Added aliases to shell config**
   ```bash
   alias c="claude"
-  alias ci="claude --dangerously-skip-permissions"
   alias cc="claude 'Read CLAUDE.md and SESSION_STATE.md'"
   ```
+  The `--dangerously-skip-permissions` flag switches off all permission checks and belongs only in a throwaway container.
 
 - [ ] **Reloaded shell config**
   - Command: `source ~/.zshrc` (or ~/.bashrc)

@@ -213,8 +213,10 @@ For projects that just need the directory structure updated:
 # Create modern Cursor rules directory
 mkdir -p .cursor/rules
 
-# If .cursorrules exists, migrate it
-if [ -f ".cursorrules" ]; then
+# If .cursorrules exists, migrate it (an existing project.mdc is kept)
+if [ -f ".cursor/rules/project.mdc" ]; then
+    echo ".cursor/rules/project.mdc exists, keeping it"
+elif [ -f ".cursorrules" ]; then
     echo "---" > .cursor/rules/project.mdc
     echo 'description: "Core project conventions"' >> .cursor/rules/project.mdc
     echo "alwaysApply: true" >> .cursor/rules/project.mdc

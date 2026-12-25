@@ -80,19 +80,53 @@ echo "Configuring Claude Code..."
 CLAUDE_DIR="$HOME/.claude"
 mkdir -p "$CLAUDE_DIR"
 
+# No "allow" list: Claude Code already reads inside the project without asking.
+# "deny" keeps its file tools away from common secret files.
+# "default" is Manual mode. With no mode set, newer versions can start in "auto".
+PERMISSIONS='  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
+      "Read(~/.npmrc)",
+      "Read(~/.pypirc)"
+    ]
+  }'
+
 if [ ! -f "$CLAUDE_DIR/settings.json" ]; then
-    cat > "$CLAUDE_DIR/settings.json" << 'EOF'
-{
-  "permissions": {
-    "allow": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Task"],
-    "defaultMode": "acceptEdits"
-  }
-}
-EOF
-    success "Claude Code settings created"
+    printf '{\n%s\n}\n' "$PERMISSIONS" > "$CLAUDE_DIR/settings.json"
+    success "Claude Code settings created: $CLAUDE_DIR/settings.json"
+    cat "$CLAUDE_DIR/settings.json"
 else
     success "Claude Code settings already exist"
+    # Earlier versions of this script wrote broader permissions. Report, never edit.
+    if node -e 'const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).permissions || {};
+        process.exit((p.allow || []).includes("Bash") || p.defaultMode === "acceptEdits" ? 0 : 1)' \
+        "$CLAUDE_DIR/settings.json" 2>/dev/null; then
+        warning "$CLAUDE_DIR/settings.json allows all shell commands (\"Bash\") or auto-accepts edits (\"acceptEdits\")."
+        echo "Unless you chose this, replace its \"permissions\" block with the one below (keep any rules of your own):"
+        printf '%s\n' "$PERMISSIONS"
+    fi
+    echo "Check that its \"permissions\" block sets \"defaultMode\": \"default\". Without a mode, newer versions can start in \"auto\", which runs many actions without asking."
 fi
+
+# Earlier versions also added an alias that switches off all permission checks
+OLD_ALIAS='alias ci="claude --dangerously-skip-permissions"'
+for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
+    if [ -f "$rc" ] && grep -q "^$OLD_ALIAS" "$rc"; then
+        warning "$rc has an alias that switches off all permission checks. Remove this line:"
+        echo "$OLD_ALIAS"
+    fi
+done
 
 # Add shell aliases
 echo ""
@@ -110,7 +144,6 @@ if [ -n "$SHELL_RC" ]; then
 
 # Agentic Development Aliases
 alias c="claude"
-alias ci="claude --dangerously-skip-permissions"
 alias cc="claude 'Read CLAUDE.md and context/core/SESSION_STATE.md. Summarize current state.'"
 EOF
         success "Shell aliases added to $SHELL_RC"
